@@ -1,4 +1,4 @@
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import 'react-toastify/dist/ReactToastify.css';
 import 'react-toastify/ReactToastify.min.css';
@@ -6,9 +6,11 @@ import 'react-photo-view/dist/react-photo-view.css';
 import { GoogleAnalytics } from '@next/third-parties/google'
 
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+// 自托管字体：构建不依赖 Google Fonts 网络（Cloudflare 构建机上 next/font/google 会解析失败）
+const jakarta = localFont({
+  src: "./fonts/PlusJakartaSans-Variable-latin.woff2",
+  weight: "400 800",
+  style: "normal",
   display: "swap",
 });
 
