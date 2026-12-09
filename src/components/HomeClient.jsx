@@ -7,9 +7,15 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import UploadPanel from "@/components/UploadPanel";
 import ResultLinks from "@/components/ResultLinks";
+import BrandMark from "@/components/BrandMark";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faGauge, faRightFromBracket, faXmark } from "@fortawesome/free-solid-svg-icons";
 
-const actionClassName =
-  "inline-flex items-center justify-center px-5 py-2 rounded-xl text-sm font-semibold bg-teal-600 text-white shadow-[0_4px_14px_rgb(13_148_136/0.25)] hover:bg-teal-700";
+const primaryAction =
+  "inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 text-sm font-semibold text-white shadow-[var(--shadow-brand)] hover:bg-teal-700";
+const secondaryAction =
+  "inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-[var(--shadow-sm)] hover:border-slate-300 hover:bg-slate-50";
+const previewCard = "rounded-2xl bg-white p-8 shadow-2xl";
 
 function isPdfFile(file) {
   const type = (file.type || "").toLowerCase();
@@ -256,28 +262,45 @@ export default function HomeClient({
   const canUpload = queue.some((item) => item.status === "ready" || item.status === "error");
   const isUploading = queue.some((item) => item.status === "uploading");
 
+  const totalLabel = Number.isFinite(Number(total)) ? Number(total).toLocaleString('zh-CN') : '';
+
   const renderNavAction = () => {
-    if (!isAuth) return <Link href="/login" className={actionClassName}>登录</Link>;
-    if (role === "admin") return <Link href="/admin" className={actionClassName}>管理</Link>;
-    return <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className={actionClassName}>登出</button>;
+    if (!isAuth) return <Link href="/login" className={primaryAction}>登录</Link>;
+    if (role === "admin") {
+      return (
+        <Link href="/admin" className={secondaryAction}>
+          <FontAwesomeIcon icon={faGauge} className="h-3.5 w-3.5 text-teal-600" />管理后台
+        </Link>
+      );
+    }
+    return (
+      <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className={secondaryAction}>
+        <FontAwesomeIcon icon={faRightFromBracket} className="h-3.5 w-3.5 text-slate-400" />登出
+      </button>
+    );
   };
 
   return (
-    <main className="min-h-[100dvh] flex flex-col">
-      <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/70 border-b border-slate-200/60">
-        <nav className="w-full max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center text-white font-extrabold shadow-[0_2px_8px_rgb(13_148_136/0.3)]">N</div>
-            <span className="text-lg font-extrabold tracking-tight text-slate-900">Namoo Pix</span>
+    <main className="flex min-h-[100dvh] flex-col overflow-x-clip">
+      <header className="sticky top-0 z-40 border-b border-slate-200/60 bg-white/70 backdrop-blur-xl">
+        <nav className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <BrandMark size={34} />
+            <span className="text-[17px] font-extrabold tracking-[-0.02em] text-slate-900">Namoo Pix</span>
+          </Link>
+          <div className="flex items-center gap-3">
+            {totalLabel ? (
+              <span className="hidden items-center gap-1.5 text-xs font-medium text-slate-500 sm:inline-flex">
+                已托管 <strong className="font-semibold tabular-nums text-slate-800">{totalLabel}</strong> 个文件
+              </span>
+            ) : null}
+            {renderNavAction()}
           </div>
-          {renderNavAction()}
         </nav>
       </header>
 
-      <div className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-6 py-8 sm:py-10">
+      <div className="mx-auto w-full max-w-5xl flex-1 px-5 py-12 sm:px-6 sm:py-16">
         <UploadPanel
-          total={total}
-          ip={initialIp}
           selectedStorage={selectedStorage}
           onStorageChange={setSelectedStorage}
           isAuth={isAuth}
@@ -307,20 +330,22 @@ export default function HomeClient({
       </div>
 
       {selectedImage && (
-        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50 p-6" onClick={() => setSelectedImage(null)}>
-          <div className="relative flex flex-col items-center max-w-4xl max-h-[90vh]">
-            <button type="button" className="absolute -top-12 right-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl backdrop-blur-md" onClick={() => setSelectedImage(null)} aria-label="关闭预览">&times;</button>
-            {boxType === "img" ? <img src={selectedImage} alt="预览" className="object-contain max-w-full max-h-[85vh] rounded-2xl shadow-2xl" /> : null}
-            {boxType === "video" ? <video src={selectedImage} className="object-contain max-w-full max-h-[85vh] rounded-2xl shadow-2xl" controls /> : null}
-            {boxType === "audio" ? <div className="p-8 bg-white rounded-2xl shadow-2xl" onClick={(event) => event.stopPropagation()}><audio src={selectedImage} controls className="w-80 max-w-full" /></div> : null}
-            {boxType === "pdf" ? <div className="p-8 bg-white rounded-2xl shadow-2xl" onClick={(event) => event.stopPropagation()}><a href={selectedImage} target="_blank" rel="noopener noreferrer" className="text-teal-600 font-semibold underline">在新标签打开 PDF</a></div> : null}
-            {boxType === "doc" ? <div className="p-8 bg-white rounded-2xl shadow-2xl" onClick={(event) => event.stopPropagation()}><a href={selectedImage} target="_blank" rel="noopener noreferrer" download className="text-teal-600 font-semibold underline">下载文档</a></div> : null}
-            {boxType === "other" ? <div className="p-8 bg-white rounded-2xl shadow-2xl text-slate-900"><p>不支持预览此文件类型</p></div> : null}
+        <div className="np-fade-in fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-md" onClick={() => setSelectedImage(null)} role="dialog" aria-modal="true" aria-label="文件预览">
+          <button type="button" className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 backdrop-blur-md hover:bg-white/20" onClick={() => setSelectedImage(null)} aria-label="关闭预览">
+            <FontAwesomeIcon icon={faXmark} className="h-4 w-4" />
+          </button>
+          <div className="np-pop relative flex max-h-[90vh] max-w-5xl flex-col items-center">
+            {boxType === "img" ? <img src={selectedImage} alt="预览" className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl" /> : null}
+            {boxType === "video" ? <video src={selectedImage} className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl" controls /> : null}
+            {boxType === "audio" ? <div className={previewCard} onClick={(event) => event.stopPropagation()}><audio src={selectedImage} controls className="w-80 max-w-full" /></div> : null}
+            {boxType === "pdf" ? <div className={previewCard} onClick={(event) => event.stopPropagation()}><a href={selectedImage} target="_blank" rel="noopener noreferrer" className={primaryAction}>在新标签打开 PDF</a></div> : null}
+            {boxType === "doc" ? <div className={previewCard} onClick={(event) => event.stopPropagation()}><a href={selectedImage} target="_blank" rel="noopener noreferrer" download className={primaryAction}>下载文档</a></div> : null}
+            {boxType === "other" ? <div className={`${previewCard} text-sm text-slate-600`}>暂不支持预览此文件类型</div> : null}
           </div>
         </div>
       )}
 
-      <ToastContainer />
+      <ToastContainer position="bottom-right" />
       <Footer />
     </main>
   );

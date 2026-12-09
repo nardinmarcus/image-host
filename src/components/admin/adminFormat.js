@@ -40,10 +40,10 @@ export function metadataStatusLabel(status) {
 
 export function metadataStatusClass(status) {
   return {
-    complete: 'bg-emerald-50 text-emerald-700',
+    complete: 'bg-teal-50 text-teal-700',
     partial: 'bg-sky-50 text-sky-700',
     pending: 'bg-amber-50 text-amber-800',
-    unavailable: 'bg-stone-100 text-stone-600',
+    unavailable: 'bg-slate-100 text-slate-600',
     failed: 'bg-red-50 text-red-700',
   }[status] || 'bg-amber-50 text-amber-800';
 }

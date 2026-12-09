@@ -48,7 +48,7 @@ const Switcher = ({ initialChecked, initName }) => {
 
 
   return (
-    <label className="autoSaverSwitch relative inline-flex cursor-pointer select-none items-center">
+    <label className="autoSaverSwitch relative inline-flex cursor-pointer select-none items-center has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40" title="拉黑">
       <input
         type="checkbox"
         name="autoSaver"
@@ -59,10 +59,10 @@ const Switcher = ({ initialChecked, initName }) => {
         aria-label={`${isChecked ? '取消拉黑' : '拉黑'} ${initName}`}
       />
       <span
-        className={`slider mr-3 flex h-[26px] w-[50px] items-center rounded-full p-1 duration-200 ${isChecked ? 'bg-blue-600' : 'bg-[#CCCCCE]'}`}
+        className={`slider mx-1 flex h-[22px] w-[40px] items-center rounded-full p-[3px] duration-200 ${isChecked ? 'bg-red-500' : 'bg-slate-200'}`}
       >
         <span
-          className={`dot h-[18px] w-[18px] rounded-full bg-white duration-200 ${isChecked ? 'translate-x-6' : ''}`}
+          className={`dot h-4 w-4 rounded-full bg-white shadow-sm duration-200 ${isChecked ? 'translate-x-[18px]' : ''}`}
         ></span>
       </span>
 

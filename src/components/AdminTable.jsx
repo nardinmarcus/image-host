@@ -89,7 +89,7 @@ export default function AdminTable({ data: initialData = [], layout = 'table', o
     }
     const badge = getDocBadge(typeof item === 'string' ? { url } : item);
     return (
-      <div className="w-full h-full flex items-center justify-center bg-amber-50 text-amber-900 text-xs font-semibold">
+      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 text-slate-500 text-[11px] font-bold tracking-wide">
         {badge}
       </div>
     );
@@ -98,13 +98,13 @@ export default function AdminTable({ data: initialData = [], layout = 'table', o
   const StorageBadge = ({ url }) => {
     const s = getStorage(url);
     const colors = {
-      r2: 'bg-sky-50 text-sky-800',
-      tg: 'bg-violet-50 text-violet-800',
-      file: 'bg-stone-100 text-stone-600',
-      other: 'bg-stone-100 text-stone-500',
+      r2: 'bg-sky-50 text-sky-700 ring-sky-100',
+      tg: 'bg-violet-50 text-violet-700 ring-violet-100',
+      file: 'bg-slate-100 text-slate-600 ring-slate-200',
+      other: 'bg-slate-100 text-slate-500 ring-slate-200',
     };
     return (
-      <span className={`inline-block px-1.5 py-0.5 rounded text-[11px] font-medium ${colors[s]}`}>
+      <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${colors[s]}`}>
         {getStorageLabel(s)}
       </span>
     );
@@ -112,7 +112,7 @@ export default function AdminTable({ data: initialData = [], layout = 'table', o
 
   const KindBadge = ({ item }) => (
     <span
-      className="inline-block px-1.5 py-0.5 rounded text-[11px] font-medium bg-stone-100 text-stone-600"
+      className="inline-block whitespace-nowrap rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200"
       title={item.mime || ''}
     >
       {getKindLabel(getKind(item))}
@@ -124,52 +124,52 @@ export default function AdminTable({ data: initialData = [], layout = 'table', o
     return (
       <div>
         {data.length === 0 ? (
-          <div className="text-center text-stone-400 py-16 text-sm">暂无资源</div>
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-white py-20 text-center text-sm text-slate-400">暂无资源</div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {data.map((item, index) => {
               const full = resolveUrl(item.url);
               return (
                 <div
-                  key={item.url || index}
-                  className="bg-white border border-stone-200 rounded-xl overflow-hidden flex flex-col shadow-sm"
+                  key={`${item.id ?? item.url}-${index}`}
+                  className="np-file-card group bg-white border border-slate-200/70 rounded-2xl overflow-hidden flex flex-col shadow-[var(--shadow-card)]"
                 >
                   <button
                     type="button"
-                    className="aspect-square w-full bg-stone-100 cursor-pointer relative text-left focus:outline-none focus:ring-2 focus:ring-inset focus:ring-teal-500"
+                    className="aspect-square w-full overflow-hidden bg-slate-100 cursor-pointer relative text-left focus-visible:outline-offset-[-2px]"
                     onClick={() => onSelect?.(item)}
                     aria-label={`查看资源详情：${item.url}`}
                   >
-                    {renderPreview(item)}
+                    {renderPreview(item, 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]')}
                     {isBlocked(item.rating) && (
-                      <span className="absolute top-2 left-2 text-[10px] font-semibold bg-red-600 text-white px-1.5 py-0.5 rounded">
+                      <span className="absolute top-2 left-2 rounded-full bg-red-500/90 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
                         拉黑
                       </span>
                     )}
                   </button>
-                  <div className="p-2.5 space-y-1.5 flex-1 flex flex-col">
+                  <div className="p-3 space-y-1.5 flex-1 flex flex-col">
                     <div className="flex gap-1 flex-wrap">
                       <StorageBadge url={item.url} />
                       <KindBadge item={item} />
                     </div>
-                    <p className="text-xs text-stone-600 truncate" title={item.url}>
+                    <p className="font-mono text-[11px] text-slate-600 truncate" title={item.url}>
                       {item.url}
                     </p>
-                    <p className="text-[11px] text-stone-400">
+                    <p className="text-[11px] text-slate-400">
                       {formatTimeDisplay(item.time)} · PV {item.total ?? 0}
                     </p>
-                    <p className="text-[11px] text-stone-400">{formatBytes(item.size_bytes)} · {metadataStatusLabel(item.metadata_status)}</p>
-                    <div className="mt-auto flex items-center justify-between pt-1">
+                    <p className="text-[11px] text-slate-400">{formatBytes(item.size_bytes)} · {metadataStatusLabel(item.metadata_status)}</p>
+                    <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-2">
                       <button
                         type="button"
-                        className="text-xs text-sky-700 hover:underline"
+                        className="rounded-md px-1.5 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-50"
                         onClick={() => handleCopy(full)}
                       >
                         复制
                       </button>
                       <button
                         type="button"
-                        className="text-xs text-red-600 hover:underline"
+                        className="rounded-md px-1.5 py-1 text-xs font-semibold text-slate-400 hover:bg-red-50 hover:text-red-600"
                         onClick={() => handleDelete(item.url)}
                       >
                         删除
@@ -187,14 +187,14 @@ export default function AdminTable({ data: initialData = [], layout = 'table', o
 
   // —— 表视图（A）——
   return (
-    <div className="overflow-x-auto border border-stone-200 rounded-xl bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-slate-200/70 bg-white shadow-[var(--shadow-card)]">
       {data.length === 0 ? (
-        <div className="text-center text-stone-400 py-16 text-sm">暂无资源</div>
+        <div className="py-20 text-center text-sm text-slate-400">暂无资源</div>
       ) : (
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="bg-stone-50 text-stone-500 text-left">
-              <th className="py-2.5 px-3 font-medium sticky left-0 bg-stone-50 z-10">预览</th>
+            <tr className="border-b border-slate-200/70 bg-slate-50/80 text-left text-xs uppercase tracking-wide text-slate-500">
+              <th className="py-2.5 px-3 font-medium sticky left-0 bg-slate-50 z-10 pl-4">预览</th>
               <th className="py-2.5 px-3 font-medium">路径</th>
               <th className="py-2.5 px-3 font-medium">来源</th>
               <th className="py-2.5 px-3 font-medium">类型</th>
@@ -203,7 +203,7 @@ export default function AdminTable({ data: initialData = [], layout = 'table', o
               <th className="py-2.5 px-3 font-medium">最近访问</th>
               <th className="py-2.5 px-3 font-medium">IP</th>
               <th className="py-2.5 px-3 font-medium">PV</th>
-              <th className="py-2.5 px-3 font-medium sticky right-0 bg-stone-50 z-10">操作</th>
+              <th className="py-2.5 px-3 font-medium sticky right-0 bg-slate-50 z-10 pr-4 text-right">操作</th>
             </tr>
           </thead>
           <tbody>
@@ -212,9 +212,9 @@ export default function AdminTable({ data: initialData = [], layout = 'table', o
                 const full = resolveUrl(item.url);
                 const previewable = isImageKind(item) || isVideoKind(item);
                 return (
-                  <tr key={item.url || index} className="border-t border-stone-100 hover:bg-stone-50/80">
-                    <td className="p-2 sticky left-0 bg-white z-10 w-16">
-                      <div className="w-12 h-12 rounded-md overflow-hidden border border-stone-200 bg-stone-50">
+                  <tr key={`${item.id ?? item.url}-${index}`} className="group border-t border-slate-100 first:border-t-0 hover:bg-slate-50/70">
+                    <td className="p-2.5 pl-4 sticky left-0 bg-white group-hover:bg-slate-50 z-10 w-16">
+                      <div className="w-11 h-11 rounded-xl overflow-hidden ring-1 ring-slate-200/80 bg-slate-50">
                         {previewable ? (
                           isVideoKind(item) ? (
                             <PhotoView
@@ -241,37 +241,37 @@ export default function AdminTable({ data: initialData = [], layout = 'table', o
                     <td className="px-3 py-2 max-w-[200px]">
                       <button
                         type="button"
-                        className="text-left text-stone-800 truncate block w-full hover:text-sky-700"
+                        className="text-left font-mono text-xs font-medium text-slate-800 truncate block w-full hover:text-teal-700"
                         onClick={() => onSelect?.(item)}
                         title={item.url}
                       >
                         {item.url}
                       </button>
                       {isBlocked(item.rating) && (
-                        <span className="text-[10px] text-red-600 font-medium">已拉黑</span>
+                        <span className="mt-1 inline-block rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold text-red-600">已拉黑</span>
                       )}
                     </td>
                     <td className="px-3 py-2"><StorageBadge url={item.url} /></td>
                     <td className="px-3 py-2"><KindBadge item={item} /></td>
-                    <td className="px-3 py-2 text-xs text-stone-600 whitespace-nowrap">
+                    <td className="px-3 py-2 text-xs text-slate-600 whitespace-nowrap">
                       <span>{formatBytes(item.size_bytes)}</span>
-                      <span className={`mt-1 block w-fit rounded px-1 py-0.5 text-[10px] font-medium ${metadataStatusClass(item.metadata_status)}`}>{metadataStatusLabel(item.metadata_status)}</span>
+                      <span className={`mt-1 block w-fit rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${metadataStatusClass(item.metadata_status)}`}>{metadataStatusLabel(item.metadata_status)}</span>
                     </td>
-                    <td className="px-3 py-2 text-stone-500 whitespace-nowrap text-xs">
+                    <td className="px-3 py-2 text-slate-500 whitespace-nowrap text-xs">
                       {formatTimeDisplay(item.time)}
                     </td>
-                    <td className="px-3 py-2 text-stone-500 whitespace-nowrap text-xs">{formatTimeDisplay(item.last_accessed_at) || '尚无访问'}</td>
-                    <td className="px-3 py-2 text-stone-500 max-w-[100px] truncate text-xs">
+                    <td className="px-3 py-2 text-slate-500 whitespace-nowrap text-xs">{formatTimeDisplay(item.last_accessed_at) || '尚无访问'}</td>
+                    <td className="px-3 py-2 text-slate-500 max-w-[100px] truncate text-xs">
                       <TooltipItem tooltipsText={item.ip} position="bottom">{item.ip}</TooltipItem>
                     </td>
-                    <td className="px-3 py-2 text-stone-700 font-variant-numeric tabular-nums">
+                    <td className="px-3 py-2 text-slate-700 tabular-nums">
                       {item.total ?? 0}
                     </td>
-                    <td className="px-3 py-2 sticky right-0 bg-white z-10">
+                    <td className="px-3 py-2 pr-4 sticky right-0 bg-white group-hover:bg-slate-50 z-10">
                       <div className="flex items-center gap-1 justify-end">
                         <button
                           type="button"
-                          className="text-xs text-sky-700 px-2 py-1 rounded hover:bg-sky-50"
+                          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50"
                           onClick={() => handleCopy(full)}
                         >
                           复制
@@ -280,7 +280,7 @@ export default function AdminTable({ data: initialData = [], layout = 'table', o
                         <button
                           type="button"
                           onClick={() => handleDelete(item.url)}
-                          className="text-xs text-white bg-red-600 hover:bg-red-700 px-2 py-1 rounded"
+                          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-600 ring-1 ring-inset ring-red-200 hover:bg-red-50"
                         >
                           删除
                         </button>
