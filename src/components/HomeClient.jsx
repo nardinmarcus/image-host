@@ -94,9 +94,7 @@ export default function HomeClient({
   const [selectedImage, setSelectedImage] = useState(null);
   const [activeTab, setActiveTab] = useState("viewLinks");
   const [total, setTotal] = useState(initialTotal);
-  const [selectedStorage, setSelectedStorage] = useState("r2");
-  const [tgConfirmed, setTgConfirmed] = useState(false);
-  const [showTgConfirmation, setShowTgConfirmation] = useState(false);
+  const [selectedStorage, setSelectedStorage] = useState("tgchannel");
   const [boxType, setBoxType] = useState("img");
 
   const queueRef = useRef(queue);
@@ -254,20 +252,6 @@ export default function HomeClient({
     setSelectedImage(item.previewUrl);
   };
 
-  const requestStorageChange = (storage) => {
-    if (storage === "r2" || tgConfirmed) {
-      setSelectedStorage(storage);
-      return;
-    }
-    setShowTgConfirmation(true);
-  };
-
-  const confirmTelegram = () => {
-    setTgConfirmed(true);
-    setSelectedStorage("tgchannel");
-    setShowTgConfirmation(false);
-  };
-
   const totalSizeMB = (queue.reduce((sum, item) => sum + item.file.size, 0) / (1024 * 1024)).toFixed(2);
   const canUpload = queue.some((item) => item.status === "ready" || item.status === "error");
   const isUploading = queue.some((item) => item.status === "uploading");
@@ -295,7 +279,7 @@ export default function HomeClient({
           total={total}
           ip={initialIp}
           selectedStorage={selectedStorage}
-          onStorageChange={requestStorageChange}
+          onStorageChange={setSelectedStorage}
           isAuth={isAuth}
           queue={queue}
           totalSizeMB={totalSizeMB}
@@ -321,20 +305,6 @@ export default function HomeClient({
           }}
         />
       </div>
-
-      {showTgConfirmation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/60 backdrop-blur-sm">
-          <section role="dialog" aria-modal="true" aria-labelledby="tg-confirm-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <p className="text-xs font-bold tracking-wide text-amber-700">外部发送</p>
-            <h2 id="tg-confirm-title" className="mt-1 text-xl font-extrabold text-slate-900">发送到 Telegram 频道？</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">文件会发至你配置的 Telegram 频道。之后从后台删除只能让本站链接失效，不能删除频道内的原文件。</p>
-            <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
-              <button type="button" onClick={() => setShowTgConfirmation(false)} className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">继续使用可删除托管</button>
-              <button type="button" onClick={confirmTelegram} className="px-4 py-2.5 rounded-xl bg-amber-600 text-sm font-semibold text-white hover:bg-amber-700">我明白，发送到频道</button>
-            </div>
-          </section>
-        </div>
-      )}
 
       {selectedImage && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50 p-6" onClick={() => setSelectedImage(null)}>

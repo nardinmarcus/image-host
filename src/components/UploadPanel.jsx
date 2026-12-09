@@ -46,7 +46,7 @@ export default function UploadPanel({
       {!isAuth ? (
         <div className="max-w-2xl rounded-3xl border border-teal-100 bg-white p-6 shadow-[0_2px_12px_rgb(15_23_42/0.04)]">
           <h2 className="text-base font-bold text-slate-900">登录后即可上传</h2>
-          <p className="mt-2 max-w-lg text-sm leading-6 text-slate-600">登录后选择可删除托管，或在确认后将文件发送到 Telegram 频道。我们会在上传前说明删除边界。</p>
+          <p className="mt-2 max-w-lg text-sm leading-6 text-slate-600">登录后可将文件发送到 Telegram 频道，或选择可删除托管。我们会在上传前说明删除边界。</p>
           <Link href="/login" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_4px_14px_rgb(13_148_136/0.25)] hover:bg-teal-700"><FontAwesomeIcon icon={faUpload} className="h-4 w-4" />登录后上传</Link>
         </div>
       ) : (
